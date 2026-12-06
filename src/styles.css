@@ -370,3 +370,65 @@ select.encaminhar { font-size: 0.78rem; padding: 6px 8px; min-height: 34px; bord
 .lista-dash { margin-top: 10px; }
 .lista-dash-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
 .lista-dash-topo h3 { margin: 0; }
+
+/* ---------------------------------------------------------------- pedido de compras */
+.pedido-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; align-items: start; }
+.pedido-resumo { position: sticky; top: 12px; max-height: calc(100dvh - 24px); overflow-y: auto; }
+.pedido-resumo .submit-btn { margin-top: 8px; }
+.pedido-anterior { width: 100%; margin: 10px 0; }
+.pedido-progresso { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 14px; }
+.pedido-barra { flex-basis: 100%; height: 6px; background: var(--paper-dark); border-radius: 999px; overflow: hidden; }
+.pedido-barra div { height: 100%; background: var(--accent); transition: width 0.2s; }
+.pedido-titulo { font-size: 1.6rem !important; line-height: 1.15; margin: 4px 0 6px !important; }
+.pedido-ref { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 0.86rem; color: var(--ink-soft); margin-bottom: 12px; }
+.pedido-ref b { color: var(--ink); }
+.pedido-obs { background: var(--warn-bg); color: var(--warn-fg); border-radius: 8px; padding: 10px 12px; font-size: 0.86rem; margin-bottom: 10px; }
+.pedido-estoque { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--ink-soft); margin-bottom: 14px; }
+.pedido-estoque input { width: 110px; }
+.pedido-outras { font-size: 0.76rem; color: var(--ink-soft); margin: 12px 0 4px; }
+.pedido-grupo { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--ink-soft); text-transform: uppercase; margin: 14px 2px 6px; }
+.pedido-linha {
+  display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1.5px solid var(--line);
+  border-radius: 8px; padding: 8px 10px; margin-bottom: 6px;
+}
+.pedido-linha.sel { border-color: var(--accent); background: var(--field); box-shadow: inset 4px 0 0 var(--destaque); }
+.pedido-info { flex: 1; min-width: 0; }
+.pedido-nome { font-weight: 600; font-size: 0.88rem; }
+.pedido-meta { font-size: 0.76rem; color: var(--ink-soft); }
+.pedido-codigo {
+  font-family: 'IBM Plex Mono', monospace; font-size: 0.76rem; background: none; border: 1px dashed var(--line);
+  border-radius: 4px; padding: 1px 5px; white-space: nowrap;
+}
+.pedido-passo { display: flex; align-items: center; gap: 4px; }
+.pedido-passo button {
+  width: var(--toque); height: var(--toque); border-radius: 6px; border: 1.5px solid var(--line); background: var(--surface); font-size: 1.1rem;
+}
+.pedido-passo input { width: 68px; text-align: center; min-height: var(--toque); }
+.pedido-un { width: 26px; font-size: 0.74rem; color: var(--ink-soft); }
+.pedido-nav { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 14px; }
+.pedido-nav .submit-btn { margin-top: 0; }
+.pedido-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
+.pedido-chips button { font-size: 0.74rem; padding: 4px 9px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); }
+.pedido-chips .visto { border-color: var(--ink-soft); }
+.pedido-chips .com-pedido { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.pedido-chips .atual { outline: 2px solid var(--destaque); outline-offset: 1px; }
+.pedido-tabela { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin: 6px 0 10px; }
+.pedido-tabela td { padding: 5px 3px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.pedido-tabela td.q { text-align: right; white-space: nowrap; font-weight: 600; }
+.pedido-sub { font-weight: 600; color: var(--ink-soft); padding-top: 10px !important; }
+.pedido-total { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; }
+.pedido-nota { margin-top: 10px; }
+.pedido-toast {
+  position: fixed; left: 50%; transform: translateX(-50%); z-index: 50; background: var(--accent); color: var(--on-accent);
+  padding: 9px 16px; border-radius: 8px; font-size: 0.86rem;
+  bottom: calc(20px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
+}
+@media (max-width: 900px) {
+  .pedido-grid { grid-template-columns: 1fr; }
+  .pedido-resumo { position: static; max-height: none; }
+}
+@media (max-width: 520px) {
+  .pedido-linha { flex-wrap: wrap; }
+  .pedido-info { flex-basis: 100%; }
+  .pedido-passo { margin-left: auto; }
+}

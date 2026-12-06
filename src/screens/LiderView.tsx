@@ -8,9 +8,10 @@ import * as api from '../lib/api'
 import { ITENS_POR_PAGINA, PRIORIDADES, SETORES_CENTRAL } from '../lib/constants'
 import { lojasPermitidas } from '../lib/permissions'
 import { Avaliacoes, NotaDaSemana } from './Avaliacoes'
+import { PedidoCompras } from './PedidoCompras'
 import type { DocAuditoria, NotaAuditoria, Prioridade, Solicitacao } from '../lib/types'
 
-type AbaLider = 'dashboard' | 'avaliacoes' | 'nova' | 'abertas' | 'historico'
+type AbaLider = 'dashboard' | 'avaliacoes' | 'pedido' | 'nova' | 'abertas' | 'historico'
 
 const textoBusca = (s: Solicitacao) => [s.id, s.titulo, s.setor, s.descricao ?? '', s.resposta ?? ''].join(' ')
 
@@ -52,6 +53,7 @@ export function LiderView() {
         abas={[
           { id: 'dashboard', rotulo: 'Dashboard' },
           { id: 'avaliacoes', rotulo: 'Avaliações' },
+          { id: 'pedido', rotulo: 'Pedido de Compras' },
           { id: 'nova', rotulo: 'Nova Solicitação' },
           { id: 'abertas', rotulo: `Em Aberto (${abertas.length})` },
           { id: 'historico', rotulo: `Concluídas (${historico.length})` },
@@ -60,6 +62,7 @@ export function LiderView() {
 
       {aba === 'dashboard' && <DashboardLoja loja={loja} abertas={abertas.length} />}
       {aba === 'avaliacoes' && <Avaliacoes key={loja} loja={loja} />}
+      {aba === 'pedido' && <PedidoCompras key={loja} loja={loja} />}
       {aba === 'nova' && <NovaSolicitacaoForm loja={loja} aoCriar={() => setAba('abertas')} />}
       {aba === 'abertas' && <ListaSolicitacoes key={'a' + loja} itens={abertas} />}
       {aba === 'historico' && <ListaSolicitacoes key={'h' + loja} itens={historico} />}
