@@ -28,7 +28,12 @@ export function montarPdf(d: DadosPdf): jsPDF {
   const linhas = d.comCodigo.length + d.semCodigo.length + (d.semCodigo.length ? 2 : 0)
   // Letra um pouco menor quando o pedido é grande, para caber numa folha
   const fonte = linhas <= 38 ? 10 : linhas <= 50 ? 9 : 8
-  const estilo = { fontSize: fonte, cellPadding: fonte >= 10 ? 1.8 : 1.3, lineColor: [210, 205, 195] as [number, number, number], lineWidth: 0.2 }
+  const estilo = {
+    fontSize: fonte,
+    cellPadding: fonte >= 10 ? 1.8 : 1.3,
+    lineColor: [210, 205, 195] as [number, number, number],
+    lineWidth: 0.2,
+  }
 
   doc.setFont('helvetica', 'bold')
   doc.setFontSize(14)
@@ -103,7 +108,8 @@ export async function entregarPdf(doc: jsPDF, nomeArquivo: string): Promise<void
 
   // iPhone com o Central+ na Tela de Início: o download direto não funciona bem,
   // então usa o compartilhamento do sistema (Salvar em Arquivos, WhatsApp…)
-  const standalone = window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone
+  const standalone =
+    window.matchMedia?.('(display-mode: standalone)').matches || (navigator as Navigator & { standalone?: boolean }).standalone
   if (standalone && navigator.canShare) {
     const arquivo = new File([doc.output('blob')], nomeArquivo, { type: 'application/pdf' })
     if (navigator.canShare({ files: [arquivo] })) {

@@ -1,7 +1,9 @@
 // Pedido de compras (lista da loja → códigos do Central Mais / Odhen).
 // Gerado a partir de: Emissão de entradas de Estoque, Lançamento da Solicitação
 // de Compras (29/11 a 05/12/2026) e busca no cadastro do Odhen.
-// Para incluir um item novo, acrescente em PRODUTOS e ligue o código em GUIA.
+// O catálogo (PRODUTOS) é o mesmo para a rede; cada loja tem a sua lista (LISTAS).
+// Para incluir um produto novo, acrescente em PRODUTOS e ligue o código no guia da loja.
+// Para cadastrar a lista de outra loja, crie um ItemGuia[] e uma entrada em LISTAS.
 
 export interface ProdutoCompra {
   codigo: string
@@ -243,7 +245,7 @@ export const PRODUTOS: ProdutoCompra[] = [
   {"codigo": "2.05.00.090.00", "nome": "WIPER SANNO RL -UN", "un": "UN", "custo": 292.79},
 ]
 
-export const GUIA: ItemGuia[] = [
+const GUIA_POTATO_PINDA: ItemGuia[] = [
   {"secao": "Mega G", "nome": "Açúcar refinado", "un": "KG", "min": 5, "max": 10, "codigos": ["1.15.25.000.01"]},
   {"secao": "Mega G", "nome": "Azeite de dendê Cepera", "un": "UND", "min": 7, "max": 10, "codigos": ["1.15.30.005.01", "1.15.30.005.00"]},
   {"secao": "Mega G", "nome": "Azeitona preta fatiada", "un": "BD", "min": 1, "max": 1, "codigos": ["1.15.05.000.03", "1.15.05.000.02", "1.15.05.000.01"]},
@@ -361,8 +363,29 @@ export const GUIA: ItemGuia[] = [
   {"secao": "Depósito", "nome": "Saco de lixo 15 L", "min": 1, "max": 2, "codigos": ["2.05.00.025.00", "2.05.00.18B.00"], "obs": "Não existe 15 L no sistema. Os mais próximos são 20 L branco e 30 L."},
 ]
 
-export const PEDIDOS_ANTERIORES: Record<string, Record<string, number>> = {
+const PEDIDOS_POTATO_PINDA: Record<string, Record<string, number>> = {
   "Mercearia e frios · 30/11": {"2.00.00.010.01": 10, "1.00.05.005.01": 1, "1.00.05.010.01": 1, "1.15.05.010.01": 6, "1.15.25.080.01": 1, "1.15.25.085.02": 1, "1.15.25.095.01": 4, "1.15.25.100.01": 2, "1.15.25.255.01": 3, "1.15.25.260.01": 1, "1.15.15.025.02": 5, "1.15.15.035.00": 9, "1.15.15.045.01": 1, "1.15.25.175.01": 1, "1.15.10.025.06": 2, "1.15.10.025.05": 1, "1.15.25.190.01": 4},
   "Câmara fria e depósito · 30/11": {"1.10.00.030.00": 2, "2.00.00.000.00": 1, "1.10.05.000.01": 10, "1.10.05.005.01": 2, "1.10.05.010.01": 12, "2.00.00.035.00": 1, "1.10.00.045.00": 2, "1.00.15.005.02": 1, "2.00.00.065.00": 2500, "1.10.00.060.01": 3, "1.15.05.010.01": 6, "2.00.00.075.01": 4, "3.00.00.005.00": 1, "2.00.00.085.01": 1, "2.00.00.130.00": 1, "2.00.00.150.00": 1, "2.00.00.235.01": 1, "2.00.00.245.01": 3, "2.00.00.250.00": 1, "6.25.00.000.03": 10, "2.05.00.170.00": 1, "2.00.00.385.01": 2, "6.30.00.000.01": 2, "6.30.05.000.01": 2, "9.15.05.241.00": 0.9, "2.05.00.090.00": 1},
   "Câmara fria e depósito · 03/12": {"1.10.00.030.00": 1, "1.00.10.040.01": 1, "1.10.05.000.01": 25, "1.10.05.010.01": 6, "1.10.00.045.00": 1, "1.00.15.005.00": 1, "1.10.00.060.01": 2, "1.15.05.010.01": 6, "2.00.00.075.01": 3, "2.05.00.020.01": 1, "2.00.05.000.02": 1, "6.30.05.005.01": 1, "2.00.00.245.01": 3, "6.25.00.000.03": 12, "2.00.05.030.02": 2, "2.00.00.380.00": 200, "2.00.00.385.00": 200, "2.00.00.410.00": 2500, "6.30.00.000.01": 3, "6.30.05.000.01": 2},
+}
+
+export interface ListaLoja {
+  /** nome mostrado na tela */
+  nome: string
+  /** palavras que identificam a loja pelo nome cadastrado no Central+ (sem acento, minúsculas) */
+  palavras: string[]
+  guia: ItemGuia[]
+  pedidosAnteriores: Record<string, Record<string, number>>
+}
+
+export const LISTAS: ListaLoja[] = [
+  { nome: 'Lista Potato Pinda', palavras: ['potato', 'pinda'], guia: GUIA_POTATO_PINDA, pedidosAnteriores: PEDIDOS_POTATO_PINDA },
+]
+
+const normalizar = (s: string) => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+
+/** Lista da loja, ou null se ela ainda não tem lista cadastrada */
+export function listaDaLoja(loja: string): ListaLoja | null {
+  const n = normalizar(loja)
+  return LISTAS.find((l) => l.palavras.every((p) => n.includes(p))) ?? null
 }
