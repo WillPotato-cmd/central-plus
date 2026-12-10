@@ -82,3 +82,35 @@ export interface Resposta {
   texto: string
   criado_em: string
 }
+
+// ---------------------------------------------------------------- avisos
+
+export type DestinoAviso = 'todas' | 'grupo' | 'lojas'
+
+export interface Aviso {
+  id: string
+  titulo: string
+  mensagem: string
+  importante: boolean
+  destino: DestinoAviso
+  grupo: Grupo | null
+  lojas: string[]
+  anexo_caminho: string | null
+  anexo_nome: string | null
+  autor_id: string | null
+  autor_nome: string | null
+  criado_em: string
+  ativo: boolean
+  /** Líder: quando confirmou ("Li e estou ciente") */
+  lido_em?: string | null
+  /** Quem envia: quantos líderes o aviso alcança e quantos confirmaram */
+  total?: number
+  lidos?: number
+}
+
+export interface LeituraAviso {
+  usuario_id: string
+  nome: string
+  lojas: string[] | null
+  lido_em: string | null
+}

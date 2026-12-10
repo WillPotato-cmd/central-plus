@@ -95,7 +95,9 @@ Deno.serve(async (req) => {
       tipo_supervisao: tag === 'Supervisão' ? (body.tipo_supervisao ?? 'operacao') : '',
       ativo: true,
     }
-    const { error: dbError } = await admin.from('usuarios').insert(perfil)
+    // upsert: se algum gatilho do banco já criou uma linha para este login,
+    // ela é completada em vez de dar erro de "duplicate key"
+    const { error: dbError } = await admin.from('usuarios').upsert(perfil, { onConflict: 'id' })
     if (dbError) {
       // Desfaz o login para não deixar usuário sem perfil
       await admin.auth.admin.deleteUser(criado.user.id)

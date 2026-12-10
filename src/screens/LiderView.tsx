@@ -8,10 +8,10 @@ import * as api from '../lib/api'
 import { ITENS_POR_PAGINA, PRIORIDADES, SETORES_CENTRAL } from '../lib/constants'
 import { lojasPermitidas } from '../lib/permissions'
 import { Avaliacoes, NotaDaSemana } from './Avaliacoes'
-import { PedidoCompras } from './PedidoCompras'
+import { AvisosLider, BannerAvisoImportante, PainelAvisos, useAvisos } from './Avisos'
 import type { DocAuditoria, NotaAuditoria, Prioridade, Solicitacao } from '../lib/types'
 
-type AbaLider = 'dashboard' | 'avaliacoes' | 'pedido' | 'nova' | 'abertas' | 'historico'
+type AbaLider = 'dashboard' | 'avisos' | 'avaliacoes' | 'nova' | 'abertas' | 'historico'
 
 const textoBusca = (s: Solicitacao) => [s.id, s.titulo, s.setor, s.descricao ?? '', s.resposta ?? ''].join(' ')
 
@@ -21,6 +21,11 @@ export function LiderView() {
   const permitidas = useMemo(() => lojasPermitidas(usuario, nomesLojasAtivas), [usuario, nomesLojasAtivas])
   const [loja, setLoja] = useState(permitidas[0] ?? '')
   const [aba, setAba] = useState<AbaLider>('dashboard')
+  // Líder recebe avisos; Supervisão operacional envia (a Diretoria envia pela aba própria)
+  const ehLider = usuario?.tag === 'Líder'
+  const enviaAvisos = usuario?.tag === 'Supervisão' && usuario.tipo_supervisao === 'operacao'
+  const avisos = useAvisos(false, ehLider)
+  const naoLidos = avisos.avisos.filter((a) => !a.lido_em).length
 
   useEffect(() => {
     if (!permitidas.includes(loja) && permitidas.length) setLoja(permitidas[0])
@@ -47,13 +52,19 @@ export function LiderView() {
         </select>
       </div>
 
+      {ehLider && aba !== 'avisos' && <BannerAvisoImportante avisos={avisos.avisos} aoAbrir={() => setAba('avisos')} />}
+
       <Abas
         ativa={aba}
         onChange={setAba}
         abas={[
           { id: 'dashboard', rotulo: 'Dashboard' },
+          ...(ehLider
+            ? [{ id: 'avisos' as const, rotulo: naoLidos ? `Avisos (${naoLidos})` : 'Avisos' }]
+            : enviaAvisos
+              ? [{ id: 'avisos' as const, rotulo: 'Enviar avisos' }]
+              : []),
           { id: 'avaliacoes', rotulo: 'Avaliações' },
-          { id: 'pedido', rotulo: 'Pedido de Compras' },
           { id: 'nova', rotulo: 'Nova Solicitação' },
           { id: 'abertas', rotulo: `Em Aberto (${abertas.length})` },
           { id: 'historico', rotulo: `Concluídas (${historico.length})` },
@@ -61,8 +72,9 @@ export function LiderView() {
       />
 
       {aba === 'dashboard' && <DashboardLoja loja={loja} abertas={abertas.length} />}
+      {aba === 'avisos' && ehLider && <AvisosLider {...avisos} />}
+      {aba === 'avisos' && enviaAvisos && <PainelAvisos />}
       {aba === 'avaliacoes' && <Avaliacoes key={loja} loja={loja} />}
-      {aba === 'pedido' && <PedidoCompras key={loja} loja={loja} />}
       {aba === 'nova' && <NovaSolicitacaoForm loja={loja} aoCriar={() => setAba('abertas')} />}
       {aba === 'abertas' && <ListaSolicitacoes key={'a' + loja} itens={abertas} />}
       {aba === 'historico' && <ListaSolicitacoes key={'h' + loja} itens={historico} />}

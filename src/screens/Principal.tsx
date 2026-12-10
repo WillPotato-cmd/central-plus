@@ -12,9 +12,10 @@ import { Lojas } from './diretoria/Lojas'
 import { PainelAuditorias } from './diretoria/PainelAuditorias'
 import { Usuarios } from './diretoria/Usuarios'
 import { LiderView } from './LiderView'
+import { PainelAvisos } from './Avisos'
 import { Perfil } from './Perfil'
 
-type AbaDiretoria = 'balanco' | 'audit_adm' | 'audit_presencial' | 'central' | 'lojas_visao' | 'lojas' | 'usuarios' | 'logs'
+type AbaDiretoria = 'balanco' | 'audit_adm' | 'audit_presencial' | 'central' | 'lojas_visao' | 'avisos' | 'lojas' | 'usuarios' | 'logs'
 
 export function Principal() {
   const { usuario, sair } = useAuth()
@@ -129,6 +130,7 @@ function VisaoDiretoria() {
           { id: 'audit_presencial', rotulo: 'Auditoria Presencial' },
           { id: 'central', rotulo: 'Painel Central' },
           { id: 'lojas_visao', rotulo: 'Visão Líderes' },
+          { id: 'avisos', rotulo: 'Avisos' },
           { id: 'lojas', rotulo: 'Lojas' },
           { id: 'usuarios', rotulo: 'Usuários' },
           { id: 'logs', rotulo: 'Logs' },
@@ -139,6 +141,7 @@ function VisaoDiretoria() {
       {aba === 'audit_presencial' && <PainelAuditorias key="presencial" tipo="presencial" />}
       {aba === 'central' && <CentralView />}
       {aba === 'lojas_visao' && <LiderView />}
+      {aba === 'avisos' && <PainelAvisos />}
       {aba === 'lojas' && <Lojas />}
       {aba === 'usuarios' && <Usuarios />}
       {aba === 'logs' && <Logs />}

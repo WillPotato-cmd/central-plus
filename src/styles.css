@@ -371,64 +371,44 @@ select.encaminhar { font-size: 0.78rem; padding: 6px 8px; min-height: 34px; bord
 .lista-dash-topo { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
 .lista-dash-topo h3 { margin: 0; }
 
-/* ---------------------------------------------------------------- pedido de compras */
-.pedido-grid { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 22px; align-items: start; }
-.pedido-resumo { position: sticky; top: 12px; max-height: calc(100dvh - 24px); overflow-y: auto; }
-.pedido-resumo .submit-btn { margin-top: 8px; }
-.pedido-anterior { width: 100%; margin: 10px 0; }
-.pedido-progresso { display: flex; align-items: center; gap: 10px 14px; flex-wrap: wrap; margin-bottom: 14px; }
-.pedido-barra { flex-basis: 100%; height: 6px; background: var(--paper-dark); border-radius: 999px; overflow: hidden; }
-.pedido-barra div { height: 100%; background: var(--accent); transition: width 0.2s; }
-.pedido-titulo { font-size: 1.6rem !important; line-height: 1.15; margin: 4px 0 6px !important; }
-.pedido-ref { display: flex; gap: 6px 14px; flex-wrap: wrap; font-size: 0.86rem; color: var(--ink-soft); margin-bottom: 12px; }
-.pedido-ref b { color: var(--ink); }
-.pedido-obs { background: var(--warn-bg); color: var(--warn-fg); border-radius: 8px; padding: 10px 12px; font-size: 0.86rem; margin-bottom: 10px; }
-.pedido-estoque { display: flex; align-items: center; gap: 8px; font-size: 0.86rem; color: var(--ink-soft); margin-bottom: 14px; }
-.pedido-estoque input { width: 110px; }
-.pedido-outras { font-size: 0.76rem; color: var(--ink-soft); margin: 12px 0 4px; }
-.pedido-grupo { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--ink-soft); text-transform: uppercase; margin: 14px 2px 6px; }
-.pedido-linha {
-  display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1.5px solid var(--line);
-  border-radius: 8px; padding: 8px 10px; margin-bottom: 6px;
+/* ---------------------------------------------------------------- avisos */
+.grid-avisos { align-items: start; }
+.avisos-cabecalho { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 8px; }
+.check-inline { display: inline-flex; align-items: center; gap: 8px; font-size: 0.85rem; cursor: pointer; }
+.check-inline input { width: auto; min-height: 0; margin: 0; }
+.importante-check { margin: 4px 0 14px; }
+.alcance { margin: 4px 0 12px; font-size: 0.82rem; }
+
+.lista-avisos { display: grid; gap: 14px; }
+.aviso { border-left: 5px solid var(--steel); margin-bottom: 14px; }
+.lista-avisos .aviso { margin-bottom: 0; }
+.aviso.importante { border-left-color: var(--destaque); }
+.aviso.importante:not(.lido):not(.enviado) { background: var(--tint-urgente); }
+.aviso.lido { opacity: 0.85; }
+.aviso.removido { opacity: 0.6; }
+.aviso-topo { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.aviso-topo h3 { margin: 6px 0 2px; font-family: var(--fonte-titulo); font-size: 1.1rem; }
+.aviso-texto { white-space: pre-wrap; margin: 12px 0; line-height: 1.5; }
+.aviso-img { display: block; max-width: 100%; max-height: 320px; border-radius: 8px; border: 1px solid var(--line); cursor: zoom-in; margin-bottom: 10px; }
+.anexo-pdf { margin-bottom: 10px; }
+.aviso-rodape { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+.btn-ciente { width: auto; padding: 10px 22px; }
+.ciente { color: var(--moss); font-weight: 600; font-size: 0.88rem; }
+.tag-importante { background: var(--bad-bg); color: var(--bad-fg); font-weight: 600; }
+.tag-novo { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.aviso-progresso { text-align: center; min-width: 64px; line-height: 1.1; }
+.aviso-progresso strong { display: block; font-family: 'IBM Plex Mono', monospace; font-size: 1.2rem; }
+.aviso-progresso small { font-size: 0.7rem; color: var(--ink-soft); }
+.barra-ciente { height: 6px; border-radius: 999px; background: var(--paper-dark); overflow: hidden; margin: 4px 0 10px; }
+.barra-ciente span { display: block; height: 100%; background: var(--moss); transition: width 0.3s ease; }
+.btn-perigo { color: var(--rust); border-color: var(--rust); }
+.leituras { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--line); }
+.leituras h4 { margin: 0 0 6px; font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); }
+.leituras ul { margin: 0; padding-left: 18px; display: grid; gap: 3px; font-size: 0.88rem; }
+
+.banner-aviso {
+  display: flex; align-items: center; gap: 10px; width: 100%; text-align: left;
+  margin: 0 0 14px; padding: 12px 14px; border-radius: 8px; min-height: var(--toque);
+  border: 1.5px solid var(--destaque); background: var(--tint-urgente); color: var(--ink); font: inherit; cursor: pointer;
 }
-.pedido-linha.sel { border-color: var(--accent); background: var(--field); box-shadow: inset 4px 0 0 var(--destaque); }
-.pedido-info { flex: 1; min-width: 0; }
-.pedido-nome { font-weight: 600; font-size: 0.88rem; }
-.pedido-meta { font-size: 0.76rem; color: var(--ink-soft); }
-.pedido-codigo {
-  font-family: 'IBM Plex Mono', monospace; font-size: 0.76rem; background: none; border: 1px dashed var(--line);
-  border-radius: 4px; padding: 1px 5px; white-space: nowrap;
-}
-.pedido-passo { display: flex; align-items: center; gap: 4px; }
-.pedido-passo button {
-  width: var(--toque); height: var(--toque); border-radius: 6px; border: 1.5px solid var(--line); background: var(--surface); font-size: 1.1rem;
-}
-.pedido-passo input { width: 68px; text-align: center; min-height: var(--toque); }
-.pedido-un { width: 26px; font-size: 0.74rem; color: var(--ink-soft); }
-.pedido-nav { display: grid; grid-template-columns: 1fr 2fr; gap: 8px; margin-top: 14px; }
-.pedido-nav .submit-btn { margin-top: 0; }
-.pedido-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-.pedido-chips button { font-size: 0.74rem; padding: 4px 9px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--surface); }
-.pedido-chips .visto { border-color: var(--ink-soft); }
-.pedido-chips .com-pedido { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-.pedido-chips .atual { outline: 2px solid var(--destaque); outline-offset: 1px; }
-.pedido-tabela { width: 100%; border-collapse: collapse; font-size: 0.78rem; margin: 6px 0 10px; }
-.pedido-tabela td { padding: 5px 3px; border-bottom: 1px solid var(--line); vertical-align: top; }
-.pedido-tabela td.q { text-align: right; white-space: nowrap; font-weight: 600; }
-.pedido-sub { font-weight: 600; color: var(--ink-soft); padding-top: 10px !important; }
-.pedido-total { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; }
-.pedido-nota { margin-top: 10px; }
-.pedido-toast {
-  position: fixed; left: 50%; transform: translateX(-50%); z-index: 50; background: var(--accent); color: var(--on-accent);
-  padding: 9px 16px; border-radius: 8px; font-size: 0.86rem;
-  bottom: calc(20px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
-}
-@media (max-width: 900px) {
-  .pedido-grid { grid-template-columns: 1fr; }
-  .pedido-resumo { position: static; max-height: none; }
-}
-@media (max-width: 520px) {
-  .pedido-linha { flex-wrap: wrap; }
-  .pedido-info { flex-basis: 100%; }
-  .pedido-passo { margin-left: auto; }
-}
+.banner-aviso .banner-ver { margin-left: auto; font-weight: 600; color: var(--accent); white-space: nowrap; }

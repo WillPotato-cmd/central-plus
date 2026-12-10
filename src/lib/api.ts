@@ -1,9 +1,12 @@
 // Todas as chamadas ao Supabase ficam aqui. As telas só chamam estas funções.
 import { Browser } from '@capacitor/browser'
 import { Capacitor } from '@capacitor/core'
-import { BUCKET_ANEXOS, BUCKET_AUDITORIAS } from './constants'
+import { BUCKET_ANEXOS, BUCKET_AUDITORIAS, BUCKET_AVISOS } from './constants'
 import { supabase } from './supabase'
 import type {
+  Aviso,
+  DestinoAviso,
+  LeituraAviso,
   DocAuditoria,
   Grupo,
   Loja,
@@ -353,6 +356,104 @@ export async function abrirDocumento(doc: DocAuditoria): Promise<void> {
   const url = await urlAssinada(BUCKET_AUDITORIAS, doc.caminho)
   if (!url) throw new ErroApp('Não foi possível abrir o arquivo.')
   // No app, abre no navegador do celular (PDF etc.); no site, numa aba nova
+  if (Capacitor.isNativePlatform()) await Browser.open({ url })
+  else window.open(url, '_blank', 'noopener')
+}
+
+// ---------------------------------------------------------------- avisos
+
+const TIPOS_ANEXO_AVISO = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'image/gif', 'application/pdf']
+
+/** Avisos que esta pessoa pode ver (o RLS filtra). Líder: com a data em que confirmou. */
+export async function listarAvisos(opcoes: { comoEnvia: boolean; userId: string }): Promise<Aviso[]> {
+  let q = supabase.from('avisos').select('*').order('criado_em', { ascending: false }).limit(200)
+  if (!opcoes.comoEnvia) q = q.eq('ativo', true)
+  const { data, error } = await q
+  if (error) falhar('Não foi possível carregar os avisos', error)
+  const avisos = (data ?? []) as Aviso[]
+
+  if (opcoes.comoEnvia) {
+    const { data: resumo, error: e2 } = await supabase.rpc('resumo_leituras_avisos')
+    if (e2) falhar('Não foi possível carregar as confirmações', e2)
+    const porId = new Map(((resumo ?? []) as { aviso_id: string; total: number; lidos: number }[]).map((r) => [r.aviso_id, r]))
+    return avisos.map((a) => ({ ...a, total: porId.get(a.id)?.total ?? 0, lidos: porId.get(a.id)?.lidos ?? 0 }))
+  }
+
+  const { data: lidos, error: e3 } = await supabase
+    .from('avisos_leituras')
+    .select('aviso_id, lido_em')
+    .eq('usuario_id', opcoes.userId)
+  if (e3) falhar('Não foi possível carregar as confirmações', e3)
+  const quando = new Map(((lidos ?? []) as { aviso_id: string; lido_em: string }[]).map((l) => [l.aviso_id, l.lido_em]))
+  return avisos.map((a) => ({ ...a, lido_em: quando.get(a.id) ?? null }))
+}
+
+export interface NovoAviso {
+  titulo: string
+  mensagem: string
+  importante: boolean
+  destino: DestinoAviso
+  grupo: Grupo | null
+  lojas: string[]
+  arquivo: File | null
+}
+
+export async function enviarAviso(novo: NovoAviso, userId: string): Promise<void> {
+  let caminho: string | null = null
+  if (novo.arquivo) {
+    const f = novo.arquivo
+    if (!TIPOS_ANEXO_AVISO.includes(f.type)) throw new ErroApp('O anexo precisa ser uma foto ou um PDF.')
+    if (f.size > 15 * 1024 * 1024) throw new ErroApp('O anexo pode ter no máximo 15 MB.')
+    caminho = `${userId}/${nomeSeguro(f)}`
+    const { error } = await supabase.storage
+      .from(BUCKET_AVISOS)
+      .upload(caminho, f, { cacheControl: '3600', upsert: false, contentType: f.type })
+    if (error) falhar('Não foi possível enviar o anexo', error)
+  }
+  const { error } = await supabase.from('avisos').insert({
+    titulo: novo.titulo,
+    mensagem: novo.mensagem,
+    importante: novo.importante,
+    destino: novo.destino,
+    grupo: novo.destino === 'grupo' ? novo.grupo : null,
+    lojas: novo.destino === 'lojas' ? novo.lojas : [],
+    anexo_caminho: caminho,
+    anexo_nome: novo.arquivo ? novo.arquivo.name.slice(0, 120) : null,
+  })
+  if (error) {
+    if (caminho) await supabase.storage.from(BUCKET_AVISOS).remove([caminho]) // evita anexo órfão
+    falhar('Não foi possível enviar o aviso', error)
+  }
+  await registrarLog(`Enviou o aviso "${novo.titulo}"`)
+}
+
+/** Tira o aviso do painel dos líderes (o histórico fica guardado) */
+export async function removerAviso(aviso: Aviso): Promise<void> {
+  const { data, error } = await supabase.from('avisos').update({ ativo: false }).eq('id', aviso.id).select('id')
+  if (error) falhar('Não foi possível remover o aviso', error)
+  if (!data?.length) throw new ErroApp('Só quem enviou (ou a Diretoria) pode remover este aviso.')
+  await registrarLog(`Removeu o aviso "${aviso.titulo}"`)
+}
+
+export async function confirmarAviso(id: string): Promise<string> {
+  const { data, error } = await supabase.rpc('confirmar_aviso', { p_aviso: id })
+  if (error) falhar('Não foi possível confirmar a leitura', error)
+  return data as string
+}
+
+export async function leiturasDoAviso(id: string): Promise<LeituraAviso[]> {
+  const { data, error } = await supabase.rpc('leituras_do_aviso', { p_aviso: id })
+  if (error) falhar('Não foi possível carregar quem confirmou', error)
+  return (data ?? []) as LeituraAviso[]
+}
+
+export async function urlAnexoAviso(caminho: string): Promise<string | undefined> {
+  return urlAssinada(BUCKET_AVISOS, caminho)
+}
+
+export async function abrirAnexoAviso(caminho: string): Promise<void> {
+  const url = await urlAssinada(BUCKET_AVISOS, caminho)
+  if (!url) throw new ErroApp('Não foi possível abrir o anexo.')
   if (Capacitor.isNativePlatform()) await Browser.open({ url })
   else window.open(url, '_blank', 'noopener')
 }

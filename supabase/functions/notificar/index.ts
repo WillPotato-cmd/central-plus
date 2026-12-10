@@ -11,7 +11,7 @@
 //   FCM_SERVICE_ACCOUNT   JSON da conta de serviço do Firebase (app Android)
 //
 // Chamadas:
-//   do banco:  { tipo: 'nova' | 'encaminhada' | 'status' | 'resposta' | 'avaliacao_ruim', ... }
+//   do banco:  { tipo: 'nova' | 'encaminhada' | 'status' | 'resposta' | 'avaliacao_ruim' | 'aviso', ... }
 //   do app:    { acao: 'chave_publica' }  → chave pública VAPID (precisa estar logado)
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { buildPushHTTPRequest } from 'npm:@pushforge/builder@2.0.4'
@@ -81,6 +81,7 @@ const ativo = (p: Perfil) => p.ativo !== false
 //   Nova / encaminhada  → Central do setor (+ Supervisão op. e adm. se urgente)
 //   Status / resposta   → Líderes da loja (+ Supervisão op. e adm. se urgente)
 //   Avaliação ruim      → Líderes da loja + Supervisão operacional
+//   Aviso               → Líderes das lojas do aviso (todas, um grupo ou lojas escolhidas)
 
 /** Central cadastrada no setor */
 function centralDoSetor(perfis: Perfil[], setor: string): string[] {
@@ -131,6 +132,35 @@ async function montar(evento: Evento, db: SupabaseClient): Promise<{ ids: string
         corpo: encurtar(`${evento.cliente || 'Cliente'}${origem}: ${texto}`),
         url: '/',
         tag: `avaliacao-${loja.nome}`,
+      },
+    }
+  }
+
+  if (evento.tipo === 'aviso') {
+    const { data: aviso } = await db
+      .from('avisos')
+      .select('id, titulo, mensagem, importante, destino, grupo, lojas, autor_nome, ativo')
+      .eq('id', String(evento.id ?? ''))
+      .maybeSingle()
+    if (!aviso || !aviso.ativo) return null
+    let alcancadas: Set<string>
+    if (aviso.destino === 'lojas') alcancadas = new Set((aviso.lojas ?? []) as string[])
+    else {
+      let q = db.from('lojas').select('nome')
+      if (aviso.destino === 'grupo') q = q.eq('grupo', aviso.grupo)
+      const { data: lojas } = await q
+      alcancadas = new Set((lojas ?? []).map((l: { nome: string }) => l.nome))
+    }
+    const lideres = perfis
+      .filter((p) => ativo(p) && p.tag === 'Líder' && (p.lojas_acesso ?? []).some((l) => alcancadas.has(l)))
+      .map((p) => p.id)
+    return {
+      ids: final(lideres),
+      msg: {
+        titulo: `${aviso.importante ? '❗ ' : '📢 '}Aviso: ${aviso.titulo}`,
+        corpo: encurtar(`${aviso.autor_nome ? aviso.autor_nome + ': ' : ''}${aviso.mensagem}`),
+        url: '/',
+        tag: `aviso-${aviso.id}`,
       },
     }
   }

@@ -27,6 +27,7 @@ export const PESO_PRIORIDADE: Record<Prioridade, number> = { urgente: 1, normal:
 
 export const BUCKET_ANEXOS = 'anexos-solicitacoes'
 export const BUCKET_AUDITORIAS = 'auditorias'
+export const BUCKET_AVISOS = 'avisos'
 
 export const SENHA_MINIMA = 8
 export const INATIVIDADE_MS = 30 * 60 * 1000
