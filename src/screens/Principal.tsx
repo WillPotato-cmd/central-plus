@@ -13,9 +13,10 @@ import { PainelAuditorias } from './diretoria/PainelAuditorias'
 import { Usuarios } from './diretoria/Usuarios'
 import { LiderView } from './LiderView'
 import { PainelAvisos } from './Avisos'
+import { PainelListas, podeEditarListas } from './Listas'
 import { Perfil } from './Perfil'
 
-type AbaDiretoria = 'balanco' | 'audit_adm' | 'audit_presencial' | 'central' | 'lojas_visao' | 'avisos' | 'lojas' | 'usuarios' | 'logs'
+type AbaDiretoria = 'balanco' | 'audit_adm' | 'audit_presencial' | 'central' | 'lojas_visao' | 'avisos' | 'listas' | 'lojas' | 'usuarios' | 'logs'
 
 export function Principal() {
   const { usuario, sair } = useAuth()
@@ -72,7 +73,7 @@ export function Principal() {
     )
   else if (visao === 'diretoria') conteudo = <VisaoDiretoria />
   else if (visao === 'lider') conteudo = <LiderView />
-  else conteudo = <CentralView />
+  else conteudo = <VisaoCentral />
 
   return (
     <div className="app">
@@ -117,6 +118,26 @@ export function Principal() {
   )
 }
 
+/** Central: quadro de solicitações; quem atende Compras também vê as listas de pedido */
+function VisaoCentral() {
+  const { usuario } = useAuth()
+  const [aba, setAba] = useState<'solicitacoes' | 'listas'>('solicitacoes')
+  if (!podeEditarListas(usuario)) return <CentralView />
+  return (
+    <>
+      <Abas
+        ativa={aba}
+        onChange={setAba}
+        abas={[
+          { id: 'solicitacoes', rotulo: 'Solicitações' },
+          { id: 'listas', rotulo: 'Listas de pedido' },
+        ]}
+      />
+      {aba === 'solicitacoes' ? <CentralView /> : <PainelListas />}
+    </>
+  )
+}
+
 function VisaoDiretoria() {
   const [aba, setAba] = useState<AbaDiretoria>('balanco')
   return (
@@ -131,6 +152,7 @@ function VisaoDiretoria() {
           { id: 'central', rotulo: 'Painel Central' },
           { id: 'lojas_visao', rotulo: 'Visão Líderes' },
           { id: 'avisos', rotulo: 'Avisos' },
+          { id: 'listas', rotulo: 'Listas de pedido' },
           { id: 'lojas', rotulo: 'Lojas' },
           { id: 'usuarios', rotulo: 'Usuários' },
           { id: 'logs', rotulo: 'Logs' },
@@ -142,6 +164,7 @@ function VisaoDiretoria() {
       {aba === 'central' && <CentralView />}
       {aba === 'lojas_visao' && <LiderView />}
       {aba === 'avisos' && <PainelAvisos />}
+      {aba === 'listas' && <PainelListas />}
       {aba === 'lojas' && <Lojas />}
       {aba === 'usuarios' && <Usuarios />}
       {aba === 'logs' && <Logs />}

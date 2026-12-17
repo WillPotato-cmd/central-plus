@@ -11,7 +11,7 @@
 //   FCM_SERVICE_ACCOUNT   JSON da conta de serviço do Firebase (app Android)
 //
 // Chamadas:
-//   do banco:  { tipo: 'nova' | 'encaminhada' | 'status' | 'resposta' | 'avaliacao_ruim' | 'aviso', ... }
+//   do banco:  { tipo: 'nova' | 'encaminhada' | 'status' | 'resposta' | 'avaliacao_ruim' | 'aviso' | 'lista', ... }
 //   do app:    { acao: 'chave_publica' }  → chave pública VAPID (precisa estar logado)
 import { createClient, type SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { buildPushHTTPRequest } from 'npm:@pushforge/builder@2.0.4'
@@ -82,6 +82,7 @@ const ativo = (p: Perfil) => p.ativo !== false
 //   Status / resposta   → Líderes da loja (+ Supervisão op. e adm. se urgente)
 //   Avaliação ruim      → Líderes da loja + Supervisão operacional
 //   Aviso               → Líderes das lojas do aviso (todas, um grupo ou lojas escolhidas)
+//   Lista de pedido     → Central do setor Compras
 
 /** Central cadastrada no setor */
 function centralDoSetor(perfis: Perfil[], setor: string): string[] {
@@ -132,6 +133,27 @@ async function montar(evento: Evento, db: SupabaseClient): Promise<{ ids: string
         corpo: encurtar(`${evento.cliente || 'Cliente'}${origem}: ${texto}`),
         url: '/',
         tag: `avaliacao-${loja.nome}`,
+      },
+    }
+  }
+
+  if (evento.tipo === 'lista') {
+    const { data: lista } = await db
+      .from('listas_pedidos')
+      .select('id, modelo_nome, loja, autor_nome, itens_pedidos')
+      .eq('id', String(evento.id ?? ''))
+      .maybeSingle()
+    if (!lista) return null
+    const compras = perfis
+      .filter((p) => ativo(p) && p.tag === 'Central' && (p.setores_acesso ?? []).includes('Compras'))
+      .map((p) => p.id)
+    return {
+      ids: final(compras),
+      msg: {
+        titulo: `🛒 ${lista.modelo_nome} · ${lista.loja}`,
+        corpo: `${lista.itens_pedidos} ${lista.itens_pedidos === 1 ? 'item pedido' : 'itens pedidos'}${lista.autor_nome ? ' · por ' + lista.autor_nome : ''}`,
+        url: '/',
+        tag: `lista-${lista.id}`,
       },
     }
   }

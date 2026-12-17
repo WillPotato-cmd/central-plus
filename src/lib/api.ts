@@ -27,7 +27,7 @@ import type {
 /** Erro com mensagem já pronta para mostrar ao usuário */
 export class ErroApp extends Error {}
 
-function falhar(contexto: string, error: { message: string } | null): never {
+export function falhar(contexto: string, error: { message: string } | null): never {
   console.error(contexto, error)
   throw new ErroApp(`${contexto}: ${error?.message ?? 'erro desconhecido'}`)
 }
@@ -93,7 +93,7 @@ export async function salvarMinhaAparencia(tema: Tema | null, modo: Modo): Promi
 
 // ---------------------------------------------------------------- anexos
 
-async function urlAssinada(bucket: string, caminho: string | null): Promise<string | undefined> {
+export async function urlAssinada(bucket: string, caminho: string | null): Promise<string | undefined> {
   if (!caminho) return undefined
   const { data, error } = await supabase.storage.from(bucket).createSignedUrl(caminho, 3600)
   if (error) {

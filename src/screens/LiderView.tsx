@@ -9,9 +9,10 @@ import { ITENS_POR_PAGINA, PRIORIDADES, SETORES_CENTRAL } from '../lib/constants
 import { lojasPermitidas } from '../lib/permissions'
 import { Avaliacoes, NotaDaSemana } from './Avaliacoes'
 import { AvisosLider, BannerAvisoImportante, PainelAvisos, useAvisos } from './Avisos'
+import { PreencherListas } from './Listas'
 import type { DocAuditoria, NotaAuditoria, Prioridade, Solicitacao } from '../lib/types'
 
-type AbaLider = 'dashboard' | 'avisos' | 'avaliacoes' | 'nova' | 'abertas' | 'historico'
+type AbaLider = 'dashboard' | 'avisos' | 'listas' | 'avaliacoes' | 'nova' | 'abertas' | 'historico'
 
 const textoBusca = (s: Solicitacao) => [s.id, s.titulo, s.setor, s.descricao ?? '', s.resposta ?? ''].join(' ')
 
@@ -64,6 +65,7 @@ export function LiderView() {
             : enviaAvisos
               ? [{ id: 'avisos' as const, rotulo: 'Enviar avisos' }]
               : []),
+          { id: 'listas', rotulo: 'Listas de pedido' },
           { id: 'avaliacoes', rotulo: 'Avaliações' },
           { id: 'nova', rotulo: 'Nova Solicitação' },
           { id: 'abertas', rotulo: `Em Aberto (${abertas.length})` },
@@ -74,6 +76,7 @@ export function LiderView() {
       {aba === 'dashboard' && <DashboardLoja loja={loja} abertas={abertas.length} />}
       {aba === 'avisos' && ehLider && <AvisosLider {...avisos} />}
       {aba === 'avisos' && enviaAvisos && <PainelAvisos />}
+      {aba === 'listas' && <PreencherListas key={loja} loja={loja} />}
       {aba === 'avaliacoes' && <Avaliacoes key={loja} loja={loja} />}
       {aba === 'nova' && <NovaSolicitacaoForm loja={loja} aoCriar={() => setAba('abertas')} />}
       {aba === 'abertas' && <ListaSolicitacoes key={'a' + loja} itens={abertas} />}
