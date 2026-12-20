@@ -444,7 +444,15 @@ select.encaminhar { font-size: 0.78rem; padding: 6px 8px; min-height: 34px; bord
 .item-obs { margin: 4px auto 0; max-width: 460px; font-size: 0.8rem; color: var(--ink-soft); font-style: italic; }
 .item-campos { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; margin-top: 18px; text-align: left; }
 .item-campos label { display: flex; flex-direction: column; gap: 6px; font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); }
+.item-campos .campo-item { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.item-campos .campo-item > span { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-soft); }
 .item-campos input { width: 100%; min-width: 0; box-sizing: border-box; font-size: 1.4rem; text-align: center; min-height: 56px; font-weight: 600; color: var(--ink); }
+.campo-qtd { display: flex; gap: 6px; min-width: 0; }
+.campo-qtd input { flex: 1 1 auto; }
+.campo-qtd select { flex: 0 0 auto; width: 76px; min-height: 56px; padding: 0 6px; font-size: 1rem; font-weight: 600; text-align: center; }
+.campo-qtd.compacto input { width: 52px; flex: 0 0 auto; min-height: 34px; padding: 4px 6px; text-align: center; }
+.campo-qtd.compacto select { width: 64px; min-height: 34px; font-size: 0.8rem; font-weight: 500; padding: 0 4px; }
+
 .checklist-nav { display: grid; grid-template-columns: auto 1fr; gap: 10px; margin-top: 14px; }
 .checklist-nav .btn-sm { min-height: 48px; padding: 0 18px; }
 .checklist-nav .submit-btn { min-height: 48px; font-size: 1rem; }
@@ -496,5 +504,7 @@ select.encaminhar { font-size: 0.78rem; padding: 6px 8px; min-height: 34px; bord
 .tabela-revisao th:nth-child(n+2), .tabela-revisao td:nth-child(n+2) { width: 1%; white-space: nowrap; padding-left: 4px; padding-right: 6px; }
 @media (max-width: 600px) {
   .tabela-revisao .input-curto { width: 62px; }
+  .tabela-revisao .campo-qtd.compacto input { width: 44px; }
+  .tabela-revisao .campo-qtd.compacto select { width: 58px; }
   .tabela-revisao td { font-size: 0.8rem; }
 }
