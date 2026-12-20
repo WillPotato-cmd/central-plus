@@ -4,6 +4,7 @@
 //   • ListasRecebidas: Compras e Diretoria veem as listas das lojas.
 //   • EditarListas: Diretoria e Compras ajustam itens, ordem e códigos.
 import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react'
+import { CampoQuantidade } from '../components/CampoQuantidade'
 import { Campo, Vazio, useAcao } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { useData } from '../context/DataContext'
@@ -405,32 +406,34 @@ function Checklist({ modelo, loja, aoSair }: { modelo: ListaModelo; loja: string
         </p>
         {item.observacao && <p className="item-obs">{item.observacao}</p>}
         <div className="item-campos">
-          <label>
-            Estoque
-            <input
-              ref={refEstoque}
-              value={val.estoque}
-              inputMode="text"
-              autoComplete="off"
+          <div className="campo-item">
+            <span>Estoque</span>
+            <CampoQuantidade
+              key={item.id + '-estoque'}
+              rotulo="Estoque"
+              inputRef={refEstoque}
+              valor={val.estoque}
+              unidadeItem={item.unidade}
               enterKeyHint="next"
-              placeholder="ex.: 8"
-              onChange={(e) => mudar(item.id, 'estoque', e.target.value)}
+              placeholder="0"
+              aoMudar={(x) => mudar(item.id, 'estoque', x)}
               onKeyDown={aoTeclar('estoque')}
             />
-          </label>
-          <label>
-            Pedido
-            <input
-              ref={refPedido}
-              value={val.pedido}
-              inputMode="text"
-              autoComplete="off"
+          </div>
+          <div className="campo-item">
+            <span>Pedido</span>
+            <CampoQuantidade
+              key={item.id + '-pedido'}
+              rotulo="Pedido"
+              inputRef={refPedido}
+              valor={val.pedido}
+              unidadeItem={item.unidade}
               enterKeyHint={pos < itens.length - 1 ? 'next' : 'done'}
-              placeholder="ex.: 2cx"
-              onChange={(e) => mudar(item.id, 'pedido', e.target.value)}
+              placeholder="0"
+              aoMudar={(x) => mudar(item.id, 'pedido', x)}
               onKeyDown={aoTeclar('pedido')}
             />
-          </label>
+          </div>
         </div>
       </section>
 
@@ -477,19 +480,21 @@ function FragmentoLinha({
           <small className="suave"> {item.unidade}</small>
         </td>
         <td>
-          <input
-            aria-label={`Estoque de ${item.nome}`}
-            className="input-curto"
-            value={valor.estoque}
-            onChange={(e) => aoMudar(item.id, 'estoque', e.target.value)}
+          <CampoQuantidade
+            compacto
+            rotulo={`Estoque de ${item.nome}`}
+            valor={valor.estoque}
+            unidadeItem={item.unidade}
+            aoMudar={(x) => aoMudar(item.id, 'estoque', x)}
           />
         </td>
         <td>
-          <input
-            aria-label={`Pedido de ${item.nome}`}
-            className="input-curto"
-            value={valor.pedido}
-            onChange={(e) => aoMudar(item.id, 'pedido', e.target.value)}
+          <CampoQuantidade
+            compacto
+            rotulo={`Pedido de ${item.nome}`}
+            valor={valor.pedido}
+            unidadeItem={item.unidade}
+            aoMudar={(x) => aoMudar(item.id, 'pedido', x)}
           />
         </td>
       </tr>
